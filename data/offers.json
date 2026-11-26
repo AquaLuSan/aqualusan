@@ -3,6 +3,24 @@
   "slides": [
     {
       "type": "image",
+      "src": "images/offers/bf-60cm.jpg",
+      "alt": "Black Friday sale, 60 cm all-in-one aquarium set, 999 dollars AUD",
+      "weight": 3
+    },
+    {
+      "type": "image",
+      "src": "images/offers/bf-maintenance.jpg",
+      "alt": "Black Friday sale, 12-month aquarium maintenance contract, 999 dollars AUD",
+      "weight": 3
+    },
+    {
+      "type": "image",
+      "src": "images/offers/bf-fashion-tank.jpg",
+      "alt": "Black Friday sale, fashion tank, 59 dollars AUD",
+      "weight": 3
+    },
+    {
+      "type": "image",
       "src": "images/all-in-one-flyer.jpg?v=ad3",
       "alt": "AquaLuSan all-in-one aquarium set advertisement"
     },

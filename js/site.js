@@ -361,6 +361,7 @@
     const nextBtn = document.querySelector("[data-offer-next]");
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let slides = [];
+    let playlist = [];
     let index = 0;
     let timer = 0;
     let intervalMs = 5000;
@@ -370,25 +371,28 @@
       timer = 0;
     };
 
+    const activeMedia = () => slides[playlist[index]];
+
     const showSlide = (nextIndex) => {
-      if (!slides.length) return;
-      const current = slides[index];
+      if (!playlist.length) return;
+      const current = activeMedia();
       if (current && current.tagName === "VIDEO") {
         current.pause();
         current.currentTime = 0;
       }
-      index = (nextIndex + slides.length) % slides.length;
+      index = (nextIndex + playlist.length) % playlist.length;
+      const uniqueIndex = playlist[index];
       slides.forEach((media, i) => {
-        media.parentElement.classList.toggle("is-active", i === index);
+        media.parentElement.classList.toggle("is-active", i === uniqueIndex);
       });
       if (dotsEl) {
         [...dotsEl.children].forEach((dot, i) => {
-          dot.classList.toggle("is-active", i === index);
-          dot.setAttribute("aria-selected", String(i === index));
+          dot.classList.toggle("is-active", i === uniqueIndex);
+          dot.setAttribute("aria-selected", String(i === uniqueIndex));
         });
       }
-      const active = slides[index];
-      if (statusEl) statusEl.textContent = `${index + 1} / ${slides.length}`;
+      const active = activeMedia();
+      if (statusEl) statusEl.textContent = `${uniqueIndex + 1} / ${slides.length}`;
       if (active && active.tagName === "VIDEO") {
         active.muted = true;
         active.playsInline = true;
@@ -399,9 +403,9 @@
 
     const startTimer = () => {
       stopTimer();
-      if (reduceMotion || slides.length < 2) return;
+      if (reduceMotion || playlist.length < 2) return;
       timer = window.setInterval(() => {
-        const active = slides[index];
+        const active = activeMedia();
         if (active && active.tagName === "VIDEO" && !active.ended && !active.paused) return;
         showSlide(index + 1);
       }, intervalMs);
@@ -416,7 +420,8 @@
       dot.setAttribute("role", "tab");
       dot.setAttribute("aria-label", `Show slide ${i + 1}`);
       dot.addEventListener("click", () => {
-        showSlide(i);
+        const playAt = playlist.indexOf(i);
+        showSlide(playAt === -1 ? i : playAt);
         startTimer();
       });
       dotsEl.appendChild(dot);
@@ -426,6 +431,7 @@
       offerStage.innerHTML = "";
       if (dotsEl) dotsEl.innerHTML = "";
       slides = [];
+      playlist = [];
       items.forEach((item, i) => {
         const wrap = document.createElement("div");
         wrap.className = "offer-slide";
@@ -453,6 +459,12 @@
         offerStage.appendChild(wrap);
         bindSlide(wrap, i);
       });
+      const maxWeight = items.reduce((max, item) => Math.max(max, item.weight || 1), 1);
+      for (let round = 0; round < maxWeight; round += 1) {
+        items.forEach((item, i) => {
+          if (round < (item.weight || 1)) playlist.push(i);
+        });
+      }
       const many = slides.length > 1;
       if (prevBtn) prevBtn.hidden = !many;
       if (nextBtn) nextBtn.hidden = !many;
@@ -475,7 +487,7 @@
     offerStage.addEventListener("mouseenter", stopTimer);
     offerStage.addEventListener("mouseleave", startTimer);
 
-    fetch("data/offers.json?v=offer3")
+    fetch("data/offers.json?v=offer4")
       .then((res) => (res.ok ? res.json() : Promise.reject()))
       .then((data) => {
         if (data.intervalMs) intervalMs = data.intervalMs;
