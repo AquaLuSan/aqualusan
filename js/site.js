@@ -487,7 +487,7 @@
     offerStage.addEventListener("mouseenter", stopTimer);
     offerStage.addEventListener("mouseleave", startTimer);
 
-    fetch("data/offers.json?v=offer4")
+    fetch("data/offers.json?v=offer5")
       .then((res) => (res.ok ? res.json() : Promise.reject()))
       .then((data) => {
         if (data.intervalMs) intervalMs = data.intervalMs;
